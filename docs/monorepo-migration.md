@@ -179,15 +179,19 @@ Lições das waves 1–5:
 - Com `iac/`, o primeiro push para `main` corre tudo (sem base de diff), incluindo o apply: empurrar o histórico sem o
   `ci.yml` e adicioná-lo por PR depois de registar o Tier 2.
 
-## Segurança (itens abertos, fora destas waves)
+## Segurança (feito 2026-11-28)
 
-- Os pais gerados correm em `project: default` e as filhas em `homelab` (amplo): quem cria um repo `gitops.*` ou
-  `app.*` na org consegue deployar qualquer coisa. Isto já é verdade hoje para `gitops.*`; o `app-repos` não alarga.
-  Fecho: AppProjects por app (destinos só no namespace da app, sem kinds `Application`/`AppProject`), ou
-  apps-in-any-namespace.
-- A org deixa membros criarem repos (2 membros). Restringir a criação a owners fecha tanto o ponto acima como o
-  pré-registo de nomes `app.*` no ECR.
-- Branch protection + CODEOWNERS em `gitops/argocd/` dos `app.*`.
+- **AppProjects** (iac.homelab-live-infra #77, #79, #80; iac-argocd v0.3.0–v0.6.0): os pais do `app-repos` correm em
+  `app-parents` (só criam `Application` em `argocd`); cada `app.<produto>` tem `app-<produto>` (só o próprio repo, só o
+  namespace da app, nenhum kind cluster-scoped, por isso sem `CreateNamespace`); `homelab` e `default` foram adotados e
+  recusam `app.*`. O controlo efetivo é a ValidatingAdmissionPolicy `argocd-project-guard`: uma Application renderizada
+  pelo pai `app.<x>` (tracking id do Argo CD) tem de usar `app-<x>`, não pode chamar-se `app.*` e não pode cair num
+  projeto reservado (`app-parents`). Sem ela, um repo `app.*` podia pedir `project: default` com outra origem qualquer.
+- **CODEOWNERS** em `gitops/argocd/`, `.github/` e `iac/` dos `app.*`, e rulesets da org `app-repos-main` (e
+  `app-convert-to-3d-main`, cujo check se chama `ci-ok`): PR obrigatório, aprovação do code owner, `ci-ok`, sem
+  force-push nem delete. Os admins fazem bypass (os dois membros da org são admins, e o image-updater escreve com o
+  token de um admin), por isso o ruleset protege sobretudo contra tokens de automação e enganos.
+- Em aberto: restringir a criação de repos a owners (hoje os dois membros são admins, logo pouco muda).
 
 ## Decisões em aberto
 
