@@ -39,7 +39,7 @@ PR opened / pushed ──► ai-review (reviewer App)
 ### Protected paths (always a human)
 
 Default list (input `human-paths`, Python `fnmatch` on the lowercased path, where `*` also matches `/`):
-`.github/*`, `codeowners`, `*/codeowners`, `renovate.json`, `claude.md`, `*/claude.md` (they steer the reviewer), `iac/*` (Terraform applies on merge), `*rbac*`,
+`.github/*`, `*/.github/*` (workflows inside templates or skeletons), `codeowners`, `*/codeowners`, `renovate.json`, `claude.md`, `*/claude.md` (they steer the reviewer), `iac/*` (Terraform applies on merge), `*rbac*`,
 `*clusterrole*`. A repo can pass its own list.
 
 A failed `ai-review` means "a human decides": an org admin merges through the ruleset bypass after reading the
