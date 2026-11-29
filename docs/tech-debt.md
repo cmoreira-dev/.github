@@ -26,4 +26,13 @@ AppProjects limitam o que ele consegue fazer, mas não o impedem de existir).
 antigas enquanto o conteúdo vai para o `docs/` de cada repo. O GitHub Pages já não está ativo, mas o `CNAME` ainda
 aponta para o domínio do site público.
 
+**Progresso (2026-11-29):** inventário página a página em [legacy-docs-inventory.md](legacy-docs-inventory.md).
+Das 38 páginas, 31 já estavam nos repos donos, 4 são obsoletas (Burrito, `gitops.template`, a página inicial e a
+manutenção do site legado) e 3 foram movidas agora, com PR aberto: `gitops.cnpg#34` (backups),
+`iac.homelab-live-infra#85` (autenticação no Google e correções de Entra/Sara) e `gitops.n8n#23` (configuração). As
+alterações locais por commitar no clone legado já estão nos repos donos.
+
+**Falta:** merge desses três PRs; depois, à mão (admin): descartar o clone local, arquivar o repo, apagar o `CNAME`,
+tirar o componente `docs` do Backstage e as referências ao repo legado no `CLAUDE.md` do workspace.
+
 **Saída:** acabar a mudança das páginas para os repos donos e arquivar o repo.
