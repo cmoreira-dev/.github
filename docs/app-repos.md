@@ -21,6 +21,9 @@ Rules:
 - Keep Argo Application names when moving an application here: `ImageUpdater` matches them by name, and its
   `writeBackTarget` is relative to the Application's `source.path`, so the write-back follows the new repo.
 - The image-updater commit touches only `gitops/`, so it never rebuilds images.
+- The image-updater pushes those commits to `main` as the GitHub App `image-updater-cmoreira-dev` (App ID 5979994),
+  which is a bypass actor (`Integration`, `always`) of the org rulesets `app-repos-main` and `app-convert-to-3d-main`.
+  Credentials and rotation: gitops.core-addons `docs/argocd.md`.
 - Vendor the `generic-app` chart (`gitops/helm/*/charts/generic-app-<version>.tgz`, no `.gitignore` excluding it):
   it is a private GHCR package that CI cannot pull.
 - `renovate.json` at the root must disable `gitops/**` and re-enable only `helmv3` under `gitops/helm/**`

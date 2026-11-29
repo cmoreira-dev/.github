@@ -12,6 +12,20 @@ admissão `argocd-project-guard` (iac.homelab-live-infra `cluster/argocd`).
 **Saída:** dar ao image-updater uma identidade própria (GitHub App ou utilizador de máquina, só com escrita em
 `gitops/`) e pô-la no bypass; depois tirar o bypass amplo dos admins (ou deixá-lo só em `pull_request`).
 
+**Estado (2026-11-29):** a identidade própria existe: GitHub App `image-updater-cmoreira-dev` (App ID 5979994,
+instalada em todos os repos com Contents read/write + Metadata read; a chave privada está no SSM
+`/homelab/argocd-image-updater/github-app-private-key`). O write-back passa para ela em gitops.core-addons
+(`ImageUpdater` → Secret `argocd-image-updater-github-app`); o Secret do token pessoal fica como rollback. Falta:
+
+1. Antes do merge do PR do core-addons: pôr a App (`actor_type: Integration`, `actor_id: 5979994`,
+   `bypass_mode: always`) no bypass dos dois rulesets, mantendo o dos admins.
+2. Verificar um write-back feito pela App (push em `main` de um `app.*` com ator `image-updater-cmoreira-dev[bot]`).
+3. Passar `OrganizationAdmin` para `bypass_mode: pull_request`, apagar o `ExternalSecret` do token pessoal e os
+   parâmetros `/homelab/argocd-image-updater/git-{username,token}`, e revogar o token no GitHub.
+
+Resto: a App escreve em qualquer caminho dos repos (o GitHub não limita uma App a `gitops/`); o limite a `gitops/`
+continua a ser só o que o image-updater faz, e o `argocd-project-guard` continua a ser o controlo forte.
+
 ## Criação de repos aberta aos membros (2026-11-28)
 
 Os membros podem criar repos. Com os dois membros admins, restringir a owners muda pouco hoje, mas passa a importar com
