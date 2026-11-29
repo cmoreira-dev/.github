@@ -46,10 +46,23 @@ A failed `ai-review` means "a human decides": an org admin merges through the ru
 pull request. Add the label `hold` to keep an approved pull request from merging (it turns auto-merge off);
 removing it turns auto-merge back on if the check passed.
 
-### Where not to use it
+### Review only (no auto-merge)
 
-Not in `iac.homelab-live-infra` or any repo whose merge applies infrastructure: merging there stays a human
-decision (workspace `CLAUDE.md`, guardrails). Start with the `app.*` and `gitops.*` repos.
+Every non-archived repo of the org runs ai-review. Where a merge applies infrastructure with no human gate, the
+caller passes `auto-merge: false`: the review and the check still run, the merge stays a human decision.
+
+| Repo | Why review only |
+|---|---|
+| `iac.homelab-live-infra` | `apply.yml` applies on every push to `main` and the `iac-apply` environment has no protection rule |
+
+The `.github` repo runs it from `.github/workflows/ai-review-self.yml` (`ai-review.yml` there is the reusable
+workflow itself) and adds `scripts/*` and `workflow-templates/*` to its protected paths, so the reviewer can never
+approve a change to itself.
+
+### Repo conventions
+
+The reviewer reads the repo's `CLAUDE.md` from the base commit and holds the change to it. A pull request cannot
+change the conventions it is judged by.
 
 ## Setup
 
@@ -80,28 +93,17 @@ Org settings → Developer settings → GitHub Apps → New GitHub App. For both
    under "By cmoreira-dev"). Because of `pull_request_target`, it only runs once it is on `main`.
 2. Settings → General → "Allow auto-merge" on.
 
-### 4. Ruleset (after a pilot repo has shown passing and failing reviews)
+### 4. Rulesets: no change needed
 
-In `app-repos-main` (and later the other rulesets): drop the code-owner approval and require the check from the
-reviewer App. `<APP_ID>` is the reviewer App's numeric App ID (not the Client ID).
+The `app-repos-main` ruleset requires a code-owner approval, and each `app.*` repo's CODEOWNERS owns only
+`/gitops/argocd/`, `/.github/` and `/iac/`. Those paths are also ai-review protected paths, so the two rules fit:
+owned paths wait for the owner, everything else merges on the ai-review approval and `ci-ok`. The pilot
+(`app.sara` #11-#13, 2026-11-29) merged a docs change automatically, sent a `.github/` change to a human, and held a
+pull request with `hold` until the label was removed.
 
-```sh
-gh api orgs/cmoreira-dev/rulesets/28304369 > /tmp/rs.json
-jq --argjson app <APP_ID> '
-  {name, target, enforcement, conditions, bypass_actors,
-   rules: (.rules | map(
-     if .type == "pull_request" then
-       .parameters.require_code_owner_review = false
-       | .parameters.require_extra_approval_for_unattributed_changes = false
-       | .parameters.required_approving_review_count = 0
-     elif .type == "required_status_checks" then
-       .parameters.required_status_checks += [{"context": "ai-review", "integration_id": $app}]
-     else . end))}' /tmp/rs.json > /tmp/rs-new.json
-gh api -X PUT orgs/cmoreira-dev/rulesets/28304369 --input /tmp/rs-new.json
-```
-
-Every repo under the ruleset needs the caller workflow before this step, or its pull requests wait for an
-`ai-review` check that never comes.
+Optional, not enabled: require the `ai-review` check itself (`{"context": "ai-review", "integration_id":
+5979951}` in `required_status_checks`), so nothing outside the owned paths merges without the reviewer's approval.
+The cost is that protected-path pull requests fail the check and always need the admin bypass.
 
 ## Known limits and follow-ups
 
@@ -109,6 +111,8 @@ Every repo under the ruleset needs the caller workflow before this step, or its 
   `pull_request` workflow that a branch adds. Today this matches the threat model (authors are admins or agents with
   an admin token, who could bypass the ruleset anyway). When authors get their own non-admin identity, move the keys
   to a per-repo environment limited to `main`.
+- **`.github` main has no ruleset.** It holds the reusable workflow every repo runs with the App keys (`@main`).
+  Add a ruleset requiring a pull request there, or pin callers to a SHA.
 - **The admin bypass stays.** Humans merge failed reviews through it. Once the image-updater has its own App
   (`docs/tech-debt.md`), narrow the admin bypass to pull requests only.
 - **The Backstage `new-app` template** should render the caller workflow so new repos start with it.
