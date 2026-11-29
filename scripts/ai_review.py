@@ -203,7 +203,8 @@ def main() -> int:
     base_sha = pr["base"]["sha"]
     compare = f"repos/{REPO}/compare/{base_sha}...{HEAD_SHA}"
     files = gh(compare, "--paginate", "--slurp")
-    files = [f for page in files for f in page.get("files", [])]
+    # Pages repeat or split the file list depending on the commit count; keep one entry per path.
+    files = list({f["filename"]: f for page in files for f in page.get("files", [])}.values())
     if pr["head"]["sha"] != HEAD_SHA:
         summary = f"The branch moved to {pr['head']['sha'][:7]}; that push gets its own review."
         finish_check(check_id, False, "Superseded by a newer commit", summary)
