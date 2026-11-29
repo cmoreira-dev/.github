@@ -1,0 +1,6 @@
+{
+  "name": "ai-review (automated review and auto-merge)",
+  "description": "Claude reviews each pull request as the reviewer App and posts the required ai-review check; approved pull requests merge automatically once CI passes.",
+  "iconName": "octicon check-circle",
+  "categories": ["Automation"]
+}
