@@ -48,11 +48,18 @@ removing it turns auto-merge back on if the check passed.
 
 ### Rollout
 
-Every non-archived repo of the org runs ai-review with auto-merge (2026-11-29), `iac.homelab-live-infra`
-included by the owner's decision: there an approved pull request merges and `apply.yml` applies it with no other
-gate. To make a repo review-only, pass `auto-merge: false` in its caller. Workflow-only rollouts were merged with
-`[skip ci]` in the commit subject so they did not rebuild images or run applies (a `.github/` change makes
-`app-changes` run every job).
+Every non-archived repo of the org runs ai-review with auto-merge (2026-11-29). To make a repo review-only, pass
+`auto-merge: false` in its caller.
+
+**`iac.homelab-live-infra` runs with auto-merge by the owner's decision** (live-infra PR #87): an approved pull
+request merges and `apply.yml` applies it on every push to `main`, and the `iac-apply` environment has no
+protection rule, so the ai-review approval is the only gate before an apply. Protected paths and the `hold` label
+still stop it. The compensating control, if this ever needs a human again, is a required reviewer on the
+`iac-apply` environment (or `auto-merge: false` in the caller).
+
+The workflow-only rollout pull requests were merged with `[skip ci]` in the commit subject so they did not rebuild
+images or run applies (a `.github/` change makes `app-changes` run every job). That was for those rollout merges
+only; it is not a way to skip required checks.
 
 The `.github` repo runs it from `.github/workflows/ai-review-self.yml` (`ai-review.yml` there is the reusable
 workflow itself) and adds `scripts/*` and `workflow-templates/*` to its protected paths, so the reviewer can never
