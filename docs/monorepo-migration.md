@@ -179,6 +179,22 @@ Lições das waves 1–5:
 - Com `iac/`, o primeiro push para `main` corre tudo (sem base de diff), incluindo o apply: empurrar o histórico sem o
   `ci.yml` e adicioná-lo por PR depois de registar o Tier 2.
 
+## Backstage (2026-11-29)
+
+`backstage.homelab` + `gitops.backstage.homelab` → `app.backstage` (`portal/`, `gitops/`), com a mesma receita: render
+Helm e CNPG idênticos, adoção sem restart, cadeia provada (`86886fc`, write-back `434e24d`), repos antigos arquivados.
+O ClusterRole/ClusterRoleBinding de leitura do plugin Kubernetes passou antes para o `gitops.core-addons` (#100): um
+projeto `app-*` não permite kinds cluster-scoped. O Renovate dedicado (OOM do monorepo yarn) passou a apontar para
+`app.backstage` (core-addons#101).
+
+## Documentação de API (2026-11-29)
+
+Cada `app.*` com API guarda `openapi.yaml` na pasta da API, gerado a partir do código (`scripts/openapi.py`) e verificado
+no CI (`--check`), e publica-o como entidade `API` no Backstage (`providesApis`/`consumesApis`). Os snapshots do
+teupadel (API e processor) estavam desatualizados; documents e convert-to-3d não tinham entidade (convert-to-3d nem
+`catalog-info.yaml`); matrix-agent (aiohttp) tem o ficheiro escrito à mão e um teste contra as rotas. O golden path
+gera tudo isto para APIs novas.
+
 ## Segurança (feito 2026-11-28)
 
 - **AppProjects** (iac.homelab-live-infra #77, #79, #80; iac-argocd v0.3.0–v0.6.0): os pais do `app-repos` correm em
