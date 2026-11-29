@@ -60,15 +60,15 @@ Org settings → Developer settings → GitHub Apps → New GitHub App. For both
 
 | App | Repository permissions |
 |---|---|
-| `cmoreira-dev-reviewer` | Checks: read and write · Pull requests: read and write · Contents: read · Metadata: read |
-| `cmoreira-dev-merger` | Contents: read and write · Pull requests: read and write · Checks: read · Metadata: read |
+| `ai-reviewer-cmoreira-dev` | Checks: read and write · Pull requests: read and write · Contents: read · Metadata: read |
+| `ai-merger-cmoreira-dev` | Contents: read and write · Pull requests: read and write · Checks: read · Metadata: read |
 
 ### 2. Org variables and secrets (Settings → Secrets and variables → Actions)
 
 | Name | Kind | Value |
 |---|---|---|
 | `AI_REVIEWER_CLIENT_ID` | variable | the reviewer App's Client ID |
-| `AI_REVIEWER_LOGIN` | variable | `cmoreira-dev-reviewer[bot]` |
+| `AI_REVIEWER_LOGIN` | variable | `ai-reviewer-cmoreira-dev[bot]` |
 | `AI_MERGER_CLIENT_ID` | variable | the merger App's Client ID |
 | `AI_REVIEWER_PRIVATE_KEY` | secret | the reviewer App's private key (.pem contents) |
 | `AI_MERGER_PRIVATE_KEY` | secret | the merger App's private key |
