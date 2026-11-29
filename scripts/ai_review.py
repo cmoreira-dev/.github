@@ -49,7 +49,7 @@ Severity: blocker = must not merge; major = a real defect that should be fixed b
 fixing but safe to merge; nit = style or taste. Cite the file path and, when you can, the line in the new file. \
 Write the summary and findings in English, briefly.
 
-When the input starts with repo_conventions, it is the repository's own CLAUDE.md taken from the base branch: \
+When the input starts with repo_conventions, it is the repository's own CLAUDE.md taken from the default branch: \
 trusted guidance from the maintainers. Hold the change to it (a broken convention or guardrail is a finding)."""
 
 VERDICT_SCHEMA = {
@@ -145,10 +145,12 @@ def human_only_files(files: list[dict]) -> list[str]:
     return sorted(set(hits))
 
 
-def repo_conventions(base_sha: str) -> str:
-    """The repo's CLAUDE.md at the base commit: trusted context (the pull request cannot change it)."""
+def repo_conventions(default_branch: str) -> str:
+    """The repo's CLAUDE.md on the default branch: trusted context. Not the PR's base, which the author may own."""
     try:
-        text = gh(f"repos/{REPO}/contents/CLAUDE.md?ref={base_sha}", "-H", "Accept: application/vnd.github.raw", raw=True)
+        text = gh(
+            f"repos/{REPO}/contents/CLAUDE.md?ref={default_branch}", "-H", "Accept: application/vnd.github.raw", raw=True
+        )
     except subprocess.CalledProcessError:
         return ""
     return text[:30000]
@@ -157,7 +159,7 @@ def repo_conventions(base_sha: str) -> str:
 def ask_claude(pr: dict, files: list[dict], diff: str, conventions: str) -> dict:
     file_list = "\n".join(f"- {f['status']}: {f['filename']}" for f in files)
     context = (
-        f"<repo_conventions source=\"CLAUDE.md on the base branch\">\n{conventions}\n</repo_conventions>\n\n"
+        f"<repo_conventions source=\"CLAUDE.md on the default branch\">\n{conventions}\n</repo_conventions>\n\n"
         if conventions
         else ""
     )
@@ -257,7 +259,7 @@ def main() -> int:
         return 0
 
     try:
-        result = ask_claude(pr, files, diff, repo_conventions(base_sha))
+        result = ask_claude(pr, files, diff, repo_conventions(pr["base"]["repo"]["default_branch"]))
     except Exception as err:  # noqa: BLE001 - any failure must leave a failed check, never a pending one
         summary = f"The automated review could not complete: {err}"
         finish_check(check_id, False, "Automated review failed", summary)

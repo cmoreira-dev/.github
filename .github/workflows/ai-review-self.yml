@@ -23,6 +23,8 @@ jobs:
         codeowners
         */codeowners
         renovate.json
+        claude.md
+        */claude.md
         scripts/*
         workflow-templates/*
     secrets:

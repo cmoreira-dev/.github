@@ -27,6 +27,8 @@ on:
           codeowners
           */codeowners
           renovate.json
+          claude.md
+          */claude.md
           iac/*
           *rbac*
           *clusterrole*
