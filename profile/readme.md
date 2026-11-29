@@ -51,8 +51,7 @@ with workloads and infrastructure managed through **GitOps**.
 | [gitops.cnpg](https://github.com/cmoreira-dev/gitops.cnpg) | CloudNativePG operator (PostgreSQL). |
 | [gitops.headlamp](https://github.com/cmoreira-dev/gitops.headlamp) | Headlamp Kubernetes UI. |
 | [gitops.generic-app-chart](https://github.com/cmoreira-dev/gitops.generic-app-chart) | Shared library Helm chart for homelab apps (Deployment + Service + HTTPRoute + ExternalSecret). |
-| [backstage.homelab](https://github.com/cmoreira-dev/backstage.homelab) | Internal developer portal (Backstage). |
-| [gitops.backstage.homelab](https://github.com/cmoreira-dev/gitops.backstage.homelab) `🔒` | GitOps deployment for Backstage (official Helm chart + CNPG Postgres). |
+| [app.backstage](https://github.com/cmoreira-dev/app.backstage) `🔒` | Internal developer portal: `portal/` (Backstage, golden path templates) and `gitops/` (official Helm chart + CNPG). |
 
 ## 🤖 Applications
 
