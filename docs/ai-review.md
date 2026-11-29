@@ -46,14 +46,13 @@ A failed `ai-review` means "a human decides": an org admin merges through the ru
 pull request. Add the label `hold` to keep an approved pull request from merging (it turns auto-merge off);
 removing it turns auto-merge back on if the check passed.
 
-### Review only (no auto-merge)
+### Rollout
 
-Every non-archived repo of the org runs ai-review. Where a merge applies infrastructure with no human gate, the
-caller passes `auto-merge: false`: the review and the check still run, the merge stays a human decision.
-
-| Repo | Why review only |
-|---|---|
-| `iac.homelab-live-infra` | `apply.yml` applies on every push to `main` and the `iac-apply` environment has no protection rule |
+Every non-archived repo of the org runs ai-review with auto-merge (2026-11-29), `iac.homelab-live-infra`
+included by the owner's decision: there an approved pull request merges and `apply.yml` applies it with no other
+gate. To make a repo review-only, pass `auto-merge: false` in its caller. Workflow-only rollouts were merged with
+`[skip ci]` in the commit subject so they did not rebuild images or run applies (a `.github/` change makes
+`app-changes` run every job).
 
 The `.github` repo runs it from `.github/workflows/ai-review-self.yml` (`ai-review.yml` there is the reusable
 workflow itself) and adds `scripts/*` and `workflow-templates/*` to its protected paths, so the reviewer can never
