@@ -29,6 +29,7 @@ PR opened / pushed ──► ai-review (reviewer App)
   workflow or token can post a passing `ai-review`.
 - **The decision is bounded in code.** Protected paths and diffs over 200 000 characters fail the check before any
   model call, and a blocker or major finding turns an approval into a change request whatever the verdict says.
+- **Only branches of the repo, only the reviewed commit.** Pull requests from forks fail to a human and never auto-merge. The diff and file list come from `compare/<base>...<head sha>`, so they match the commit the check is attached to, and auto-merge is turned on with `--match-head-commit`.
 - **The pull request cannot change its own review.** The caller uses `pull_request_target`, so the workflow and the
   script come from the base branch and this repo's `main`. Nothing checks out or runs the pull request's code: the
   diff reaches the model only as text, and the prompt treats it as untrusted.

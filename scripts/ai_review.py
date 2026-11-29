@@ -190,8 +190,25 @@ def main() -> int:
     check_id = start_check()
     pr = gh(f"repos/{REPO}/pulls/{PR}")
     author = pr["user"]["login"]
-    files = gh(f"repos/{REPO}/pulls/{PR}/files", "--paginate", "--slurp")
-    files = [f for page in files for f in page]
+
+    # Only branches of this repo (pushing one needs write access) are reviewed automatically; forks go to a human.
+    if (pr["head"].get("repo") or {}).get("full_name") != REPO:
+        summary = "The pull request comes from a fork; automated review only covers branches of this repository."
+        finish_check(check_id, False, "Needs a human review (fork)", summary)
+        set_output(verdict="human")
+        return 0
+
+    # Everything below must describe HEAD_SHA, the commit the check is attached to: compare base...head pins it
+    # even if the branch moves while the review runs.
+    base_sha = pr["base"]["sha"]
+    compare = f"repos/{REPO}/compare/{base_sha}...{HEAD_SHA}"
+    files = gh(compare, "--paginate", "--slurp")
+    files = [f for page in files for f in page.get("files", [])]
+    if pr["head"]["sha"] != HEAD_SHA:
+        summary = f"The branch moved to {pr['head']['sha'][:7]}; that push gets its own review."
+        finish_check(check_id, False, "Superseded by a newer commit", summary)
+        set_output(verdict="error")
+        return 0
 
     hits = human_only_files(files)
     if hits:
@@ -202,7 +219,7 @@ def main() -> int:
         set_output(verdict="human")
         return 0
 
-    diff = gh(f"repos/{REPO}/pulls/{PR}", "-H", "Accept: application/vnd.github.diff", raw=True)
+    diff = gh(compare, "-H", "Accept: application/vnd.github.diff", raw=True)
     if len(diff) > MAX_DIFF_CHARS:
         summary = f"The diff has {len(diff)} characters, above the {MAX_DIFF_CHARS} the automated review takes."
         finish_check(check_id, False, "Needs a human review (diff too large)", summary)

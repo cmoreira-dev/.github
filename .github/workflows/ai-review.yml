@@ -106,9 +106,11 @@ jobs:
   auto-merge:
     needs: review
     # Runs after a review, and on its own when labels change (the review job is skipped then).
+    # Forks never auto-merge (the review also fails them to a human).
     if: >-
       always() && inputs.auto-merge &&
       !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
       (needs.review.result == 'success' || needs.review.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -145,5 +147,6 @@ jobs:
           if [[ "$conclusion" != "success" ]]; then
             exit 0
           fi
-          gh pr merge "$PR_NUMBER" --repo "$REPO" --auto "--$MERGE_METHOD"
+          # --match-head-commit: refuse if the branch moved past the reviewed commit.
+          gh pr merge "$PR_NUMBER" --repo "$REPO" --auto "--$MERGE_METHOD" --match-head-commit "$HEAD_SHA"
           echo "Auto-merge on: GitHub merges once every required check passes."
