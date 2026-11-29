@@ -1,0 +1,33 @@
+name: ai-review-self
+
+# ai-review for this repo (docs/ai-review.md). It holds the review itself, so its scripts and workflow templates
+# are protected paths: the reviewer never approves a change to itself.
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+
+permissions: {}
+
+concurrency:
+  # Label events must not cancel a review in progress.
+  group: ai-review-${{ github.event.pull_request.number }}-${{ contains(fromJSON('["labeled","unlabeled"]'), github.event.action) }}
+  cancel-in-progress: true
+
+jobs:
+  ai-review:
+    uses: ./.github/workflows/ai-review.yml
+    with:
+      human-paths: |
+        .github/*
+        codeowners
+        */codeowners
+        renovate.json
+        claude.md
+        */claude.md
+        scripts/*
+        workflow-templates/*
+    secrets:
+      AI_REVIEWER_PRIVATE_KEY: ${{ secrets.AI_REVIEWER_PRIVATE_KEY }}
+      AI_MERGER_PRIVATE_KEY: ${{ secrets.AI_MERGER_PRIVATE_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
