@@ -209,6 +209,16 @@ def main() -> int:
         finish_check(check_id, False, "Superseded by a newer commit", summary)
         set_output(verdict="error")
         return 0
+    # compare returns at most 300 files: a truncated list could hide a protected path, so fail closed.
+    if len(files) >= 300 or len(files) != pr["changed_files"]:
+        summary = (
+            f"The file list may be incomplete ({len(files)} listed, {pr['changed_files']} changed); "
+            "automated review needs the full list."
+        )
+        finish_check(check_id, False, "Needs a human review (too many files)", summary)
+        post_review("COMMENT", summary, author)
+        set_output(verdict="human")
+        return 0
 
     hits = human_only_files(files)
     if hits:
