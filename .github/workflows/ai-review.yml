@@ -1,0 +1,149 @@
+name: ai-review
+
+# Reusable: automated review and auto-merge of a pull request. See docs/ai-review.md.
+#
+# Call it from a `pull_request_target` workflow (workflow-templates/ai-review.yml) so the definition always comes
+# from the base branch: a pull request cannot change how it is reviewed. Nothing here checks out or runs the pull
+# request's code; the diff only reaches the model, as text.
+#
+# - review: as the reviewer App, posts the `ai-review` check run (the required check) and an APPROVE or
+#   REQUEST_CHANGES review. Protected paths and oversized diffs fail the check without a model call.
+# - auto-merge: as the merger App, turns on GitHub auto-merge when the `ai-review` check on the head commit passed
+#   and the pull request has no `hold` label, and turns it off when `hold` is added. GitHub then merges once every
+#   required check is green.
+#
+# Org setup: variables AI_REVIEWER_CLIENT_ID, AI_REVIEWER_LOGIN, AI_MERGER_CLIENT_ID; secrets
+# AI_REVIEWER_PRIVATE_KEY, AI_MERGER_PRIVATE_KEY, ANTHROPIC_API_KEY. Repo setting "Allow auto-merge".
+
+on:
+  workflow_call:
+    inputs:
+      human-paths:
+        # Python fnmatch on the lowercased path: `*` also matches `/`.
+        description: Glob patterns (one per line) that always need a human review.
+        type: string
+        default: |
+          .github/*
+          codeowners
+          */codeowners
+          renovate.json
+          iac/*
+          *rbac*
+          *clusterrole*
+      model:
+        type: string
+        default: claude-opus-5-5
+      effort:
+        type: string
+        default: high
+      max-diff-chars:
+        type: number
+        default: 200000
+      auto-merge:
+        description: Turn on GitHub auto-merge for approved pull requests.
+        type: boolean
+        default: true
+      merge-method:
+        type: string
+        default: squash
+    secrets:
+      AI_REVIEWER_PRIVATE_KEY:
+        required: true
+      AI_MERGER_PRIVATE_KEY:
+        required: false
+      ANTHROPIC_API_KEY:
+        required: true
+
+permissions: {}
+
+jobs:
+  review:
+    # Label changes only re-evaluate auto-merge; drafts are reviewed when marked ready.
+    if: >-
+      !github.event.pull_request.draft &&
+      contains(fromJSON('["opened","synchronize","reopened","ready_for_review"]'), github.event.action)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: {}
+    outputs:
+      verdict: ${{ steps.review.outputs.verdict }}
+    steps:
+      - id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.AI_REVIEWER_CLIENT_ID }}
+          private-key: ${{ secrets.AI_REVIEWER_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-checks: write
+          permission-pull-requests: write
+          permission-contents: read
+      # The review script comes from this repo at the ref of this workflow, never from the pull request.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: cmoreira-dev/.github
+          ref: main
+          path: .org
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install --quiet --disable-pip-version-check -r .org/scripts/ai_review.requirements.txt
+      - id: review
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          MODEL: ${{ inputs.model }}
+          EFFORT: ${{ inputs.effort }}
+          MAX_DIFF_CHARS: ${{ inputs.max-diff-chars }}
+          HUMAN_PATHS: ${{ inputs.human-paths }}
+          REVIEWER_LOGIN: ${{ vars.AI_REVIEWER_LOGIN }}
+        run: python .org/scripts/ai_review.py
+
+  auto-merge:
+    needs: review
+    # Runs after a review, and on its own when labels change (the review job is skipped then).
+    if: >-
+      always() && inputs.auto-merge &&
+      !github.event.pull_request.draft &&
+      (needs.review.result == 'success' || needs.review.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - id: token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.AI_MERGER_CLIENT_ID }}
+          private-key: ${{ secrets.AI_MERGER_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-checks: read
+      - env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          MERGE_METHOD: ${{ inputs.merge-method }}
+          REVIEWER_LOGIN: ${{ vars.AI_REVIEWER_LOGIN }}
+        run: |
+          # Labels are read live: the event payload of a re-run can be stale.
+          labels=$(gh pr view "$PR_NUMBER" --repo "$REPO" --json labels --jq '[.labels[].name] | join(",")')
+          if [[ ",$labels," == *",hold,"* ]]; then
+            echo "Label 'hold' is set: auto-merge off."
+            gh pr merge "$PR_NUMBER" --repo "$REPO" --disable-auto 2>/dev/null || true
+            exit 0
+          fi
+          # Only the reviewer App's latest `ai-review` run on the current head counts.
+          conclusion=$(gh api "repos/$REPO/commits/$HEAD_SHA/check-runs?check_name=ai-review&filter=latest" \
+            --jq "[.check_runs[] | select(.app.slug + \"[bot]\" == \"$REVIEWER_LOGIN\")][0].conclusion // \"none\"")
+          echo "ai-review on ${HEAD_SHA:0:7}: $conclusion"
+          if [[ "$conclusion" != "success" ]]; then
+            exit 0
+          fi
+          gh pr merge "$PR_NUMBER" --repo "$REPO" --auto "--$MERGE_METHOD"
+          echo "Auto-merge on: GitHub merges once every required check passes."
