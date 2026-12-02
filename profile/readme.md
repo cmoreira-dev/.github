@@ -79,6 +79,12 @@ with workloads and infrastructure managed through **GitOps**.
 |------|-------------|
 | [app.rapporthub](https://github.com/cmoreira-dev/app.rapporthub) `🔒` | `ui/` (static institutional site) and `gitops/`. |
 
+### Sucesso Recompensador
+
+| Repo | Description |
+|------|-------------|
+| [app.sucessorecompensador](https://github.com/cmoreira-dev/app.sucessorecompensador) `🔒` | `ui/` (static one-page site, preview under cmoreira.dev) and `gitops/`. |
+
 ### Convert to 3D — photo to printable 3D model
 
 | Repo | Description |
