@@ -5,6 +5,9 @@ name: app-changes
 # Falls back to "everything changed" when the diff base is unknown (first push, force push,
 # manual run), so a change is never silently skipped. Files outside the listed folders that match
 # `shared` (CI, scripts) also mark everything as changed.
+# Output `own` is the same map without the `shared` rule: true only when files inside the folder
+# changed (or when there is no diff base). Use it for image publish jobs, so a CI-only change still
+# tests and builds everything but does not push a new image (and trigger a no-op rollout).
 
 on:
   workflow_call:
@@ -21,6 +24,9 @@ on:
       changed:
         description: JSON map folder -> bool.
         value: ${{ jobs.changes.outputs.changed }}
+      own:
+        description: JSON map folder -> bool, ignoring the `shared` paths. For publish jobs.
+        value: ${{ jobs.changes.outputs.own }}
 
 permissions: {}
 
@@ -31,6 +37,7 @@ jobs:
       contents: read
     outputs:
       changed: ${{ steps.filter.outputs.changed }}
+      own: ${{ steps.filter.outputs.own }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,26 +60,31 @@ jobs:
           esac
 
           all=false
+          diff_unknown=false
           if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
-            echo "No diff base (event=$EVENT): running everything."; all=true
+            echo "No diff base (event=$EVENT): running everything."; all=true; diff_unknown=true
           elif ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
-            echo "Base $base not in history (force push?): running everything."; all=true
+            echo "Base $base not in history (force push?): running everything."; all=true; diff_unknown=true
           else
             # Three-dot: diff against the merge base, correct for PRs and fast-forward pushes.
             files=$(git -c core.quotePath=false diff --name-only "${base}...HEAD")
             echo "Changed files:"; sed 's/^/  /' <<<"$files"
             # A path git still had to quote (control characters) cannot be matched reliably: fail safe.
             if grep -q '^"' <<<"$files"; then
-              echo "Quoted path in the diff: running everything."; all=true
+              echo "Quoted path in the diff: running everything."; all=true; diff_unknown=true
             fi
             grep -qE "$SHARED" <<<"$files" && all=true
           fi
 
           json='{}'
+          own='{}'
           for f in $FOLDERS; do
             # Folder test by pathspec, not by parsing the name list.
-            if [ "$all" = true ] || ! git diff --quiet "${base}...HEAD" -- "${f}/"; then v=true; else v=false; fi
+            if [ "$diff_unknown" = true ] || ! git diff --quiet "${base}...HEAD" -- "${f}/"; then o=true; else o=false; fi
+            if [ "$all" = true ] || [ "$o" = true ]; then v=true; else v=false; fi
             json=$(jq -c --arg k "$f" --argjson v "$v" '. + {($k): $v}' <<<"$json")
+            own=$(jq -c --arg k "$f" --argjson v "$o" '. + {($k): $v}' <<<"$own")
           done
-          echo "changed=$json"
+          echo "changed=$json"; echo "own=$own"
           echo "changed=$json" >> "$GITHUB_OUTPUT"
+          echo "own=$own" >> "$GITHUB_OUTPUT"
