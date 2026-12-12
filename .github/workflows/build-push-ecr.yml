@@ -102,8 +102,15 @@ jobs:
             TAG_ARGS+=(-t "$REGISTRY/$REPOSITORY:$t")
           done
 
+          # Image `created` = commit time. Without it, a build fully served from cache reuses the
+          # previous image config, `created` included, so argocd-image-updater (newest-build) sees a
+          # tie and keeps the old tag, which then falls out of the ECR "keep last N" lifecycle rule.
+          # SOURCE_DATE_EPOCH only rewrites config/history timestamps; layer cache is still hit.
+          SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)
+
           docker buildx build \
             --platform "$PLATFORMS" \
+            --build-arg "SOURCE_DATE_EPOCH=$SOURCE_DATE_EPOCH" \
             "${TAG_ARGS[@]}" \
             "${EXTRA_ARGS[@]}" \
             --push \
