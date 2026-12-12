@@ -49,7 +49,6 @@ with workloads and infrastructure managed through **GitOps**.
 | [gitops.kagent](https://github.com/cmoreira-dev/gitops.kagent) `🔒` | kagent (Kubernetes-native AI agents) with read-only agents on top of LiteLLM. |
 | [gitops.monitoring](https://github.com/cmoreira-dev/gitops.monitoring) `🔒` | Observability stack (Prometheus, Grafana, Loki). |
 | [gitops.cnpg](https://github.com/cmoreira-dev/gitops.cnpg) | CloudNativePG operator (PostgreSQL). |
-| [gitops.headlamp](https://github.com/cmoreira-dev/gitops.headlamp) | Headlamp Kubernetes UI. |
 | [gitops.generic-app-chart](https://github.com/cmoreira-dev/gitops.generic-app-chart) | Shared library Helm chart for homelab apps (Deployment + Service + HTTPRoute + ExternalSecret). |
 | [app.backstage](https://github.com/cmoreira-dev/app.backstage) `🔒` | Internal developer portal: `portal/` (Backstage, golden path templates) and `gitops/` (official Helm chart + CNPG). |
 
