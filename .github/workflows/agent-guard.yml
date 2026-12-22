@@ -1,0 +1,61 @@
+name: agent-guard
+
+# Reusable: the model-free gate of the AI-native repo layout. See docs/ai-native-repos.md.
+#
+# Call it from a `pull_request` workflow (workflow-templates/agent-guard.yml; this repo uses agent-guard-self.yml).
+# Two jobs:
+# - protected: fails when the pull request touches a pattern of `.agents/protected-paths.txt`. The list is read from
+#   the pull request's base commit, so a pull request cannot loosen its own gate. A failure means a human signs off
+#   (ai-review also sends these paths to a human, and never turns auto-merge on for them).
+# - layout: checks the pull request keeps the layout every agent relies on (AGENTS.md, pointers, skills, symlink,
+#   specs/docs/evals). This is the eval of the agent setup itself.
+#
+# The script comes from this repo's main branch, never from the pull request. Nothing here needs a secret.
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  protected:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: cmoreira-dev/.github
+          ref: main
+          path: .org
+          persist-credentials: false
+          sparse-checkout: scripts/agent_guard.py
+          sparse-checkout-cone-mode: false
+      - name: Protected paths need a human
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 .org/scripts/agent_guard.py protected
+
+  layout:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: repo
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: cmoreira-dev/.github
+          ref: main
+          path: .org
+          persist-credentials: false
+          sparse-checkout: scripts/agent_guard.py
+          sparse-checkout-cone-mode: false
+      - name: AI-native layout
+        run: python3 .org/scripts/agent_guard.py layout repo

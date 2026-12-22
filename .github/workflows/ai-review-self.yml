@@ -26,8 +26,15 @@ jobs:
         renovate.json
         claude.md
         */claude.md
+        agents.md
+        */agents.md
+        .agents/*
+        */.agents/*
+        .claude/*
+        */.claude/*
         scripts/*
         workflow-templates/*
+        agents-kit/*
     secrets:
       AI_REVIEWER_PRIVATE_KEY: ${{ secrets.AI_REVIEWER_PRIVATE_KEY }}
       AI_MERGER_PRIVATE_KEY: ${{ secrets.AI_MERGER_PRIVATE_KEY }}

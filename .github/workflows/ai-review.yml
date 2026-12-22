@@ -19,7 +19,8 @@ on:
   workflow_call:
     inputs:
       human-paths:
-        # Python fnmatch on the lowercased path: `*` also matches `/`.
+        # Python fnmatch on the lowercased path: `*` also matches `/`. The repo's .agents/protected-paths.txt (default
+        # branch) is added to this list.
         description: Glob patterns (one per line) that always need a human review.
         type: string
         default: |
@@ -30,6 +31,12 @@ on:
           renovate.json
           claude.md
           */claude.md
+          agents.md
+          */agents.md
+          .agents/*
+          */.agents/*
+          .claude/*
+          */.claude/*
           iac/*
           *rbac*
           *clusterrole*

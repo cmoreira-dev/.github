@@ -39,8 +39,10 @@ PR opened / pushed ──► ai-review (reviewer App)
 ### Protected paths (always a human)
 
 Default list (input `human-paths`, Python `fnmatch` on the lowercased path, where `*` also matches `/`):
-`.github/*`, `*/.github/*` (workflows inside templates or skeletons), `codeowners`, `*/codeowners`, `renovate.json`, `claude.md`, `*/claude.md` (they steer the reviewer), `iac/*` (Terraform applies on merge), `*rbac*`,
-`*clusterrole*`. A repo can pass its own list.
+`.github/*`, `*/.github/*` (workflows inside templates or skeletons), `codeowners`, `*/codeowners`, `renovate.json`, `claude.md`, `*/claude.md`, `agents.md`, `*/agents.md`, `.agents/*`, `*/.agents/*`, `.claude/*`, `*/.claude/*` (they steer the reviewer and every agent), `iac/*` (Terraform applies on merge), `*rbac*`,
+`*clusterrole*`. A repo can pass its own list in the caller, and the patterns of its `.agents/protected-paths.txt` on
+the default branch are always added; if that file cannot be read (other than missing), the check fails to a
+human (see [ai-native-repos.md](ai-native-repos.md)).
 
 A failed `ai-review` means "a human decides": an org admin merges through the ruleset bypass after reading the
 pull request. Add the label `hold` to keep an approved pull request from merging (it turns auto-merge off);
@@ -67,9 +69,9 @@ approve a change to itself.
 
 ### Repo conventions
 
-The reviewer reads the repo's `CLAUDE.md` from the default branch (not the pull request's base, which the author
-may own) and holds the change to it. `CLAUDE.md` is a protected path, so a pull request cannot change the
-conventions it is judged by.
+The reviewer reads the repo's `AGENTS.md` from the default branch (not the pull request's base, which the author
+may own), plus `CLAUDE.md` when it is more than the `@AGENTS.md` pointer, and holds the change to them. Both are
+protected paths, so a pull request cannot change the conventions it is judged by.
 
 ## Setup
 

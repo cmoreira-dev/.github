@@ -1,0 +1,6 @@
+{
+  "name": "agent-guard (AI-native repo gate)",
+  "description": "Fails pull requests that touch .agents/protected-paths.txt and checks the AGENTS.md, skills, specs and docs layout.",
+  "iconName": "octicon shield-check",
+  "categories": ["Automation"]
+}
