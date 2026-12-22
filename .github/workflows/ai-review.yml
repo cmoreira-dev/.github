@@ -34,7 +34,9 @@ on:
           agents.md
           */agents.md
           .agents/*
+          */.agents/*
           .claude/*
+          */.claude/*
           iac/*
           *rbac*
           *clusterrole*

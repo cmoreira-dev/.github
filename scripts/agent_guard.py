@@ -51,7 +51,11 @@ def check_protected() -> int:
     repo, pr, base = os.environ["REPO"], os.environ["PR"], os.environ["BASE_SHA"]
     try:
         text = gh(f"repos/{repo}/contents/{PROTECTED_FILE}?ref={base}", "-H", "Accept: application/vnd.github.raw")
-    except subprocess.CalledProcessError:
+    except subprocess.CalledProcessError as err:
+        if "HTTP 404" not in (err.stderr or ""):
+            # Fail closed: an outage must not read as "nothing is protected".
+            print(f"::error::Could not read {PROTECTED_FILE} from the base commit: {(err.stderr or '').strip()}")
+            return 1
         print(f"No {PROTECTED_FILE} on the base commit: nothing is protected yet.")
         return 0
     patterns = parse_patterns(text)

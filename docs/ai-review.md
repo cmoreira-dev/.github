@@ -39,9 +39,10 @@ PR opened / pushed ──► ai-review (reviewer App)
 ### Protected paths (always a human)
 
 Default list (input `human-paths`, Python `fnmatch` on the lowercased path, where `*` also matches `/`):
-`.github/*`, `*/.github/*` (workflows inside templates or skeletons), `codeowners`, `*/codeowners`, `renovate.json`, `claude.md`, `*/claude.md`, `agents.md`, `*/agents.md`, `.agents/*`, `.claude/*` (they steer the reviewer and every agent), `iac/*` (Terraform applies on merge), `*rbac*`,
+`.github/*`, `*/.github/*` (workflows inside templates or skeletons), `codeowners`, `*/codeowners`, `renovate.json`, `claude.md`, `*/claude.md`, `agents.md`, `*/agents.md`, `.agents/*`, `*/.agents/*`, `.claude/*`, `*/.claude/*` (they steer the reviewer and every agent), `iac/*` (Terraform applies on merge), `*rbac*`,
 `*clusterrole*`. A repo can pass its own list in the caller, and the patterns of its `.agents/protected-paths.txt` on
-the default branch are always added (see [ai-native-repos.md](ai-native-repos.md)).
+the default branch are always added; if that file cannot be read (other than missing), the check fails to a
+human (see [ai-native-repos.md](ai-native-repos.md)).
 
 A failed `ai-review` means "a human decides": an org admin merges through the ruleset bypass after reading the
 pull request. Add the label `hold` to keep an approved pull request from merging (it turns auto-merge off);

@@ -29,7 +29,9 @@ jobs:
         agents.md
         */agents.md
         .agents/*
+        */.agents/*
         .claude/*
+        */.claude/*
         scripts/*
         workflow-templates/*
         agents-kit/*

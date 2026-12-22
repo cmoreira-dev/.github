@@ -146,13 +146,19 @@ def human_only_files(files: list[dict]) -> list[str]:
     return sorted(set(hits))
 
 
-def default_branch_file(path: str, default_branch: str) -> str:
-    """A file of the repo on the default branch: trusted context. Not the PR's base, which the author may own."""
+def default_branch_file(path: str, default_branch: str, missing_ok_only: bool = False) -> str:
+    """A file of the repo on the default branch: trusted context. Not the PR's base, which the author may own.
+
+    A missing file (HTTP 404) reads as empty. With missing_ok_only, any other error is raised, so a gate built on
+    the file fails closed instead of reading an outage as "nothing listed".
+    """
     try:
         return gh(
             f"repos/{REPO}/contents/{path}?ref={default_branch}", "-H", "Accept: application/vnd.github.raw", raw=True
         )
-    except subprocess.CalledProcessError:
+    except subprocess.CalledProcessError as err:
+        if missing_ok_only and "HTTP 404" not in (err.stderr or ""):
+            raise
         return ""
 
 
@@ -170,7 +176,7 @@ def repo_conventions(default_branch: str) -> str:
 
 def repo_human_paths(default_branch: str) -> list[str]:
     """The repo's own `.agents/protected-paths.txt` on the default branch, in the same fnmatch format."""
-    text = default_branch_file(".agents/protected-paths.txt", default_branch)
+    text = default_branch_file(".agents/protected-paths.txt", default_branch, missing_ok_only=True)
     return [p for p in (line.split("#", 1)[0].strip().lower() for line in text.splitlines()) if p]
 
 
@@ -260,7 +266,15 @@ def main() -> int:
         return 0
 
     default_branch = pr["base"]["repo"]["default_branch"]
-    HUMAN_PATHS.extend(repo_human_paths(default_branch))
+    try:
+        HUMAN_PATHS.extend(repo_human_paths(default_branch))
+    except subprocess.CalledProcessError as err:
+        # Fail closed: without the repo's list, any path could be one it protects.
+        summary = f"Could not read .agents/protected-paths.txt from {default_branch}: {(err.stderr or '').strip()}"
+        finish_check(check_id, False, "Needs a human review (protected paths unknown)", summary)
+        post_review("COMMENT", summary, author)
+        set_output(verdict="human")
+        return 0
     hits = human_only_files(files)
     if hits:
         listed = "\n".join(f"- `{h}`" for h in hits)
