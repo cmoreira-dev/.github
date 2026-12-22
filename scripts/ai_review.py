@@ -141,7 +141,10 @@ def human_only_files(files: list[dict]) -> list[str]:
     hits = []
     for f in files:
         for name in filter(None, (f["filename"], f.get("previous_filename"))):
-            if any(fnmatch.fnmatchcase(name.lower(), pattern) for pattern in HUMAN_PATHS):
+            # Also match name + "/": a symlink or submodule entry at a protected directory name (`.claude`) has no
+            # trailing path, so `.claude/*` alone would miss it.
+            candidates = (name.lower(), name.lower() + "/")
+            if any(fnmatch.fnmatchcase(c, pattern) for c in candidates for pattern in HUMAN_PATHS):
                 hits.append(name)
     return sorted(set(hits))
 

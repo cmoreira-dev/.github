@@ -39,8 +39,10 @@ def parse_patterns(text: str) -> list[str]:
 
 
 def matches(path: str, patterns: list[str]) -> bool:
-    path = path.lower()
-    return any(fnmatch.fnmatchcase(path, p) for p in patterns)
+    # Also match path + "/": a symlink or submodule entry at a protected directory name (`.claude`) has no trailing
+    # path, so `.claude/*` alone would miss it.
+    candidates = (path.lower(), path.lower() + "/")
+    return any(fnmatch.fnmatchcase(c, p) for c in candidates for p in patterns)
 
 
 def gh(*args: str) -> str:

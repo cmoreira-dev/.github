@@ -44,6 +44,11 @@ class PatternTests(unittest.TestCase):
         self.assertTrue(agent_guard.matches("API/CLAUDE.md", ["*/claude.md"]))
         self.assertFalse(agent_guard.matches("docs/LOG.md", ["gitops/*", ".github/*"]))
 
+    def test_bare_directory_entry_matches(self):
+        # A symlink or submodule replacing a protected directory shows up as the bare name.
+        self.assertTrue(agent_guard.matches(".claude", [".claude/*"]))
+        self.assertTrue(agent_guard.matches("api/.agents", ["*/.agents/*"]))
+
 
 class LayoutTests(unittest.TestCase):
     def setUp(self):
