@@ -44,12 +44,11 @@ with workloads and infrastructure managed through **GitOps**.
 
 | Repo | Description |
 |------|-------------|
-| [gitops.core-addons](https://github.com/cmoreira-dev/gitops.core-addons) `🔒` | Core cluster addons: cert-manager, NGINX Gateway Fabric, external-secrets, Renovate. A dependency of almost every other repo. |
+| [gitops.core-addons](https://github.com/cmoreira-dev/gitops.core-addons) `🔒` | Core cluster addons: cert-manager, NGINX Gateway Fabric, external-secrets, Renovate, the CloudNativePG operator (PostgreSQL). A dependency of almost every other repo. |
 | [gitops.ai-core-addons](https://github.com/cmoreira-dev/gitops.ai-core-addons) `🔒` | AI/GPU inference addons — Ollama, LiteLLM. |
 | [gitops.kagent](https://github.com/cmoreira-dev/gitops.kagent) `🔒` | kagent (Kubernetes-native AI agents) with read-only agents on top of LiteLLM. |
 | [gitops.monitoring](https://github.com/cmoreira-dev/gitops.monitoring) `🔒` | Observability stack (Prometheus, Grafana, Loki). |
-| [gitops.cnpg](https://github.com/cmoreira-dev/gitops.cnpg) | CloudNativePG operator (PostgreSQL). |
-| [gitops.generic-app-chart](https://github.com/cmoreira-dev/gitops.generic-app-chart) | Shared library Helm chart for homelab apps (Deployment + Service + HTTPRoute + ExternalSecret). |
+| [helm-charts](https://github.com/cmoreira-dev/helm-charts) `🔒` | Shared Helm chart for homelab apps (Deployment + Service + HTTPRoute + ExternalSecret). |
 | [app.backstage](https://github.com/cmoreira-dev/app.backstage) `🔒` | Internal developer portal: `portal/` (Backstage, golden path templates) and `gitops/` (official Helm chart + CNPG). |
 
 ## 🤖 Applications
