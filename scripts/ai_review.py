@@ -49,8 +49,9 @@ Severity: blocker = must not merge; major = a real defect that should be fixed b
 fixing but safe to merge; nit = style or taste. Cite the file path and, when you can, the line in the new file. \
 Write the summary and findings in English, briefly.
 
-When the input starts with repo_conventions, it is the repository's own CLAUDE.md taken from the default branch: \
-trusted guidance from the maintainers. Hold the change to it (a broken convention or guardrail is a finding)."""
+When the input starts with repo_conventions, it is the repository's own AGENTS.md (and CLAUDE.md, when that is \
+more than a pointer to AGENTS.md) taken from the default branch: trusted guidance from the maintainers. Hold the \
+change to it (a broken convention or guardrail is a finding)."""
 
 VERDICT_SCHEMA = {
     "type": "object",
@@ -145,21 +146,38 @@ def human_only_files(files: list[dict]) -> list[str]:
     return sorted(set(hits))
 
 
-def repo_conventions(default_branch: str) -> str:
-    """The repo's CLAUDE.md on the default branch: trusted context. Not the PR's base, which the author may own."""
+def default_branch_file(path: str, default_branch: str) -> str:
+    """A file of the repo on the default branch: trusted context. Not the PR's base, which the author may own."""
     try:
-        text = gh(
-            f"repos/{REPO}/contents/CLAUDE.md?ref={default_branch}", "-H", "Accept: application/vnd.github.raw", raw=True
+        return gh(
+            f"repos/{REPO}/contents/{path}?ref={default_branch}", "-H", "Accept: application/vnd.github.raw", raw=True
         )
     except subprocess.CalledProcessError:
         return ""
-    return text[:30000]
+
+
+def repo_conventions(default_branch: str) -> str:
+    """AGENTS.md (the brief every agent reads) plus CLAUDE.md when it is more than the `@AGENTS.md` pointer."""
+    parts = []
+    agents = default_branch_file("AGENTS.md", default_branch)
+    if agents.strip():
+        parts.append(agents)
+    claude = default_branch_file("CLAUDE.md", default_branch)
+    if claude.strip() and claude.strip() != "@AGENTS.md":
+        parts.append(claude)
+    return "\n\n".join(parts)[:30000]
+
+
+def repo_human_paths(default_branch: str) -> list[str]:
+    """The repo's own `.agents/protected-paths.txt` on the default branch, in the same fnmatch format."""
+    text = default_branch_file(".agents/protected-paths.txt", default_branch)
+    return [p for p in (line.split("#", 1)[0].strip().lower() for line in text.splitlines()) if p]
 
 
 def ask_claude(pr: dict, files: list[dict], diff: str, conventions: str) -> dict:
     file_list = "\n".join(f"- {f['status']}: {f['filename']}" for f in files)
     context = (
-        f"<repo_conventions source=\"CLAUDE.md on the default branch\">\n{conventions}\n</repo_conventions>\n\n"
+        f"<repo_conventions source=\"AGENTS.md / CLAUDE.md on the default branch\">\n{conventions}\n</repo_conventions>\n\n"
         if conventions
         else ""
     )
@@ -241,6 +259,8 @@ def main() -> int:
         set_output(verdict="human")
         return 0
 
+    default_branch = pr["base"]["repo"]["default_branch"]
+    HUMAN_PATHS.extend(repo_human_paths(default_branch))
     hits = human_only_files(files)
     if hits:
         listed = "\n".join(f"- `{h}`" for h in hits)
@@ -259,7 +279,7 @@ def main() -> int:
         return 0
 
     try:
-        result = ask_claude(pr, files, diff, repo_conventions(pr["base"]["repo"]["default_branch"]))
+        result = ask_claude(pr, files, diff, repo_conventions(default_branch))
     except Exception as err:  # noqa: BLE001 - any failure must leave a failed check, never a pending one
         summary = f"The automated review could not complete: {err}"
         finish_check(check_id, False, "Automated review failed", summary)

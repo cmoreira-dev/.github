@@ -1,0 +1,14 @@
+# Paths that need a human sign-off (agent-guard fails, ai-review sends them to a human).
+# One Python fnmatch pattern per line, matched on the lowercased path; `*` also matches `/`.
+# Everything here runs in, or steers, every repo of the org.
+.github/*
+scripts/*
+workflow-templates/*
+agents-kit/*
+.agents/*
+.claude/*
+agents.md
+claude.md
+codeowners
+*/codeowners
+renovate.json

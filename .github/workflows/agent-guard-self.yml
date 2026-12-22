@@ -1,0 +1,20 @@
+name: agent-guard-self
+
+# agent-guard for this repo (docs/ai-native-repos.md). `agent-guard.yml` here is the reusable workflow itself.
+# The guard script still comes from main, so a pull request cannot change the check that judges it.
+
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: agent-guard-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  agent-guard:
+    uses: ./.github/workflows/agent-guard.yml
+    permissions:
+      contents: read
+      pull-requests: read

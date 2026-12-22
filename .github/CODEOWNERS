@@ -1,0 +1,10 @@
+# A human signs off on what runs in, or steers, every repo of the org (see .agents/protected-paths.txt).
+/.github/            @cassioliveiram
+/scripts/            @cassioliveiram
+/workflow-templates/ @cassioliveiram
+/agents-kit/         @cassioliveiram
+/.agents/            @cassioliveiram
+/.claude/            @cassioliveiram
+/AGENTS.md           @cassioliveiram
+/CLAUDE.md           @cassioliveiram
+/renovate.json       @cassioliveiram
