@@ -8,6 +8,11 @@ repo="${1:?usage: agents-kit-sync.sh <repo dir>}"
 cd "$repo"
 
 install -d .github/workflows .agents/skills specs docs/adr evals
+# Never overwrite real instructions: move them first (git mv CLAUDE.md AGENTS.md), then sync.
+if [ -f CLAUDE.md ] && [ ! -f AGENTS.md ] && [ "$(tr -d '[:space:]' < CLAUDE.md)" != "@AGENTS.md" ]; then
+  echo "CLAUDE.md has content and there is no AGENTS.md: run 'git mv CLAUDE.md AGENTS.md' first, then sync." >&2
+  exit 1
+fi
 cp "$kit/CLAUDE.md" CLAUDE.md
 cp "$kit/github/copilot-instructions.md" .github/copilot-instructions.md
 # The .github repo holds the reusable workflow under the same name: never overwrite a reusable workflow.

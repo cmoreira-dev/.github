@@ -64,8 +64,9 @@ memory files are added next to them.
 
 ## Adopting it in a repo
 
-1. `scripts/agents-kit-sync.sh <repo dir>` (shared files, symlink, guard caller).
-2. Move the existing `CLAUDE.md` content into `AGENTS.md` and leave `@AGENTS.md` in `CLAUDE.md`.
+1. Move the existing `CLAUDE.md` into `AGENTS.md` (`git mv CLAUDE.md AGENTS.md`, per folder too); the sync refuses
+   to run over a `CLAUDE.md` with content.
+2. `scripts/agents-kit-sync.sh <repo dir>` (shared files, `CLAUDE.md` pointer, symlink, guard caller).
 3. Write `.agents/protected-paths.txt`, `CODEOWNERS`, `ci.yml`, `docs/PRODUCT.md`, `docs/LOG.md`, the first ADR and
    `evals/README.md`.
 4. `python3 scripts/agent_guard.py layout <repo dir>` must pass.

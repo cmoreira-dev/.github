@@ -35,6 +35,15 @@ def layout(root: Path) -> tuple[int, str]:
     return code, out.getvalue()
 
 
+class SyncTests(unittest.TestCase):
+    def test_sync_refuses_to_overwrite_real_instructions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "CLAUDE.md").write_text("# real instructions\n")
+            run = subprocess.run([str(ROOT / "scripts/agents-kit-sync.sh"), tmp], capture_output=True, text=True)
+            self.assertNotEqual(run.returncode, 0)
+            self.assertEqual((Path(tmp) / "CLAUDE.md").read_text(), "# real instructions\n")
+
+
 class PatternTests(unittest.TestCase):
     def test_parse_skips_comments_and_lowercases(self):
         self.assertEqual(agent_guard.parse_patterns("# c\n\nIAC/*  # infra\n.GitHub/*\n"), ["iac/*", ".github/*"])
