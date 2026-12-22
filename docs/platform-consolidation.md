@@ -83,8 +83,8 @@ app.agents/
 
 | Wave | State |
 |---|---|
-| A | in progress |
-| B | todo |
-| C | todo |
+| A | done: `helm-charts` (helm-charts#15) |
+| B | done 2026-12-22: `gitops.headlamp` decommissioned (Radar replaced Headlamp) and archived; `gitops.cnpg` imported (core-addons#109), Applications `cnpg-system` and `cnpg-barman-cloud-plugin` adopted by `gitops.core-addons` (cnpg#38, cnpg#39, core-addons#125) with no new pods, `gitops.cnpg` archived |
+| C | imported (ai-core-addons#40), cutover not done: kagent's agents moved to the ops-agent (2026-12-22), so kagent is being decommissioned rather than moved; decide before any cutover |
 | D | todo |
 | E | todo |
