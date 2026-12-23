@@ -46,7 +46,6 @@ with workloads and infrastructure managed through **GitOps**.
 |------|-------------|
 | [gitops.core-addons](https://github.com/cmoreira-dev/gitops.core-addons) `🔒` | Core cluster addons: cert-manager, NGINX Gateway Fabric, external-secrets, Renovate, the CloudNativePG operator (PostgreSQL). A dependency of almost every other repo. |
 | [gitops.ai-core-addons](https://github.com/cmoreira-dev/gitops.ai-core-addons) `🔒` | AI/GPU inference addons — Ollama, LiteLLM. |
-| [gitops.kagent](https://github.com/cmoreira-dev/gitops.kagent) `🔒` | kagent (Kubernetes-native AI agents) with read-only agents on top of LiteLLM. |
 | [gitops.monitoring](https://github.com/cmoreira-dev/gitops.monitoring) `🔒` | Observability stack (Prometheus, Grafana, Loki). |
 | [helm-charts](https://github.com/cmoreira-dev/helm-charts) `🔒` | Shared Helm chart for homelab apps (Deployment + Service + HTTPRoute + ExternalSecret). |
 | [app.backstage](https://github.com/cmoreira-dev/app.backstage) `🔒` | Internal developer portal: `portal/` (Backstage, golden path templates) and `gitops/` (official Helm chart + CNPG). |
@@ -99,7 +98,7 @@ with workloads and infrastructure managed through **GitOps**.
 
 | Repo | Description |
 |------|-------------|
-| [app.matrix-agent](https://github.com/cmoreira-dev/app.matrix-agent) `🔒` | `api/` (Matrix bot in front of the kagent agents and the documents service) and `gitops/`. |
+| [app.matrix-agent](https://github.com/cmoreira-dev/app.matrix-agent) `🔒` | `api/` (Matrix bot in front of the cluster agents and the documents service), `ops-agent/` (read-only cluster, Argo CD and CNPG agents; replaced kagent) and `gitops/`. |
 
 ## 🧩 Org
 

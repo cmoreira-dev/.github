@@ -2,6 +2,11 @@
 
 What shipped and how it was checked, newest first. The `finish-task` skill adds an entry per change.
 
+## 2026-12-23: kagent docs links
+
+- **Shipped:** Profile: drop the deleted `gitops.kagent` row; `app.matrix-agent` lists `ops-agent/`.
+- **Checked:** docs only; links resolve once app.matrix-agent#30 merges.
+
 ## 2026-12-22: AI-native repo layout and agent-guard
 
 - **Shipped:** the shared kit (`agents-kit/`, `scripts/agents-kit-sync.sh`), the reusable `agent-guard` workflow and
