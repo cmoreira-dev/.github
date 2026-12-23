@@ -2,6 +2,13 @@
 
 What shipped and how it was checked, newest first. The `finish-task` skill adds an entry per change.
 
+## 2026-12-23: build-push-ecr frees disk first
+
+- **Shipped:** `build-push-ecr.yml` removes unused preinstalled toolchains (dotnet, Android, GHC, CodeQL, Swift,
+  PowerShell, Chromium) and prunes Docker images before building; the Backstage portal build had run out of disk on
+  the GitHub-hosted runner twice.
+- **Checked:** first `app.*` build on `main` after the merge (df before/after in the step log).
+
 ## 2026-12-23: Argo CD creates the app namespaces (ADR 0002)
 
 - **Shipped:** ADR 0002 (owner accepted the risk of `Namespace` in the app-* AppProjects); `monorepo-migration.md`
