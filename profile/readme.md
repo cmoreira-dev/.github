@@ -94,11 +94,11 @@ with workloads and infrastructure managed through **GitOps**.
 |------|-------------|
 | [app.documents](https://github.com/cmoreira-dev/app.documents) `🔒` | `api/` (FastAPI, classifies contracts and answers with citations using local-only models), `iac/` (S3 bucket, Tier 2) and `gitops/` (Helm + CNPG). |
 
-### Matrix agent
+### Agents — chat and automation platform
 
 | Repo | Description |
 |------|-------------|
-| [app.matrix-agent](https://github.com/cmoreira-dev/app.matrix-agent) `🔒` | `api/` (Matrix bot in front of the cluster agents and the documents service), `ops-agent/` (read-only cluster, Argo CD and CNPG agents; replaced kagent) and `gitops/`. |
+| [app.agents](https://github.com/cmoreira-dev/app.agents) `🔒` | `bot/` (Matrix bot in front of the cluster agents and the documents service), `ops-agent/` (read-only cluster, Argo CD and CNPG agents), `local-agents/` (workstation MCP server on a local model) and `gitops/` (Synapse, n8n, both CNPG databases). Replaced `app.matrix-agent`, `gitops.matrix`, `gitops.n8n` and `local-agents` on 2026-12-23. |
 
 ## 🧩 Org
 
