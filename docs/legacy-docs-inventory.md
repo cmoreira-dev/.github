@@ -61,20 +61,13 @@ Os outros arquivos do repo (`mkdocs.yml`, `requirements.txt`, `renovate.json`, `
 `README.md`, `CNAME`, `docs/CNAME`) são do site e morrem com ele. O `catalog-info.yaml` regista o componente `docs`
 no Backstage.
 
-## Alterações locais por commitar
+## Fecho (2026-12-22)
 
-O clone local está no branch `docs/account-redesign` com alterações não commitadas em `conventions/local-agents`,
-`products/teupadel-backlog`, `products/teupadel-roadmap` e `repos` (PT e EN). Todas já estão nos repos donos
-(`local-agents` `docs/design.md`, `app.teupadel` `api/docs/product/`, `gitops.core-addons` `docs/conventions/repos.md`),
-em versão igual ou mais recente. Não precisam de ser commitadas no repo legado.
-
-## Pendências
-
-- Rever e fazer merge dos três PRs acima (o do `iac.homelab-live-infra` só com o teu OK: o merge dispara o workflow
-  de apply, mesmo sem units alteradas).
-- Podridão encontrada nos repos donos (não é bloqueio para arquivar): `iac.homelab-live-infra`
-  `docs/architecture/cluster.md` ainda descreve o bootstrap por Ansible/k3s; `gitops.core-addons`
-  `docs/gitops/template.md` descreve o `gitops.template` arquivado.
-- Passos manuais de admin, para ti: descartar o branch local, apagar o `CNAME` (ou deixá-lo morrer com o arquivo),
-  arquivar o repo no GitHub, tirar o componente `docs` do catálogo do Backstage se ele não sumir sozinho, e apagar
-  do `CLAUDE.md` do workspace as referências ao repo legado (secção 1, passo 2 e mapa de pilares; secção 2).
+- Os três PRs de "movida agora" foram mergeados (iac.homelab-live-infra#85, gitops.cnpg#34, gitops.n8n#23); o conteúdo
+  de `gitops/backups` vive agora em `gitops.core-addons` `docs/addons/cnpg-backups.md` (o `gitops.cnpg` foi arquivado).
+- A única mudança de página depois do inventário (`apps/teupadel-api`, `grant_bolas.py`, 52b35f8) foi descartada de
+  propósito no `app.teupadel` (a1fc20f): o script nunca foi mergeado.
+- Podridão corrigida: `architecture/cluster.md` (iac.homelab-live-infra#102) e a página do `gitops.template`
+  (gitops.core-addons#126).
+- O `catalog-info.yaml` saiu (docs.cmoreira-dev.github.io#43), o repo foi arquivado e o `CLAUDE.md` do workspace já não
+  aponta para ele. Falta só apagar o repo e o branch local `docs/account-redesign` (decisão do dono).
