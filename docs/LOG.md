@@ -2,6 +2,12 @@
 
 What shipped and how it was checked, newest first. The `finish-task` skill adds an entry per change.
 
+## 2026-12-23: Argo CD creates the app namespaces (ADR 0002)
+
+- **Shipped:** ADR 0002 (owner accepted the risk of `Namespace` in the app-* AppProjects); `monorepo-migration.md`
+  security note updated. Carried out by iac-argocd v0.7.0, iac.homelab-live-infra (whitelist + module bump),
+  `CreateNamespace=true` in the nine `app.*` repos and the golden path in `app.backstage`.
+
 ## 2026-12-23: kagent docs links
 
 - **Shipped:** Profile: drop the deleted `gitops.kagent` row; `app.matrix-agent` lists `ops-agent/`.
