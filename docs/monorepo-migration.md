@@ -199,7 +199,8 @@ gera tudo isto para APIs novas.
 
 - **AppProjects** (iac.homelab-live-infra #77, #79, #80; iac-argocd v0.3.0–v0.6.0): os pais do `app-repos` correm em
   `app-parents` (só criam `Application` em `argocd`); cada `app.<produto>` tem `app-<produto>` (só o próprio repo, só o
-  namespace da app, nenhum kind cluster-scoped, por isso sem `CreateNamespace`); `homelab` e `default` foram adotados e
+  namespace da app, nenhum kind cluster-scoped, por isso sem `CreateNamespace`; desde 2026-12-23 o `Namespace` é permitido e as
+  Applications usam `CreateNamespace=true`, risco aceite na [ADR 0002](adr/0002-argo-cd-creates-app-namespaces.md)); `homelab` e `default` foram adotados e
   recusam `app.*`. O controlo efetivo é a ValidatingAdmissionPolicy `argocd-project-guard`: uma Application renderizada
   pelo pai `app.<x>` (tracking id do Argo CD) tem de usar `app-<x>`, não pode chamar-se `app.*` e não pode cair num
   projeto reservado (`app-parents`). Sem ela, um repo `app.*` podia pedir `project: default` com outra origem qualquer.
