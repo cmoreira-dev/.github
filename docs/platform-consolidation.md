@@ -85,6 +85,6 @@ app.agents/
 |---|---|
 | A | done: `helm-charts` (helm-charts#15) |
 | B | done 2026-12-22: `gitops.headlamp` decommissioned (Radar replaced Headlamp) and archived; `gitops.cnpg` imported (core-addons#109), Applications `cnpg-system` and `cnpg-barman-cloud-plugin` adopted by `gitops.core-addons` (cnpg#38, cnpg#39, core-addons#125) with no new pods, `gitops.cnpg` archived |
-| C | imported (ai-core-addons#40), cutover not done: kagent's agents moved to the ops-agent (2026-12-22), so kagent is being decommissioned rather than moved; decide before any cutover |
+| C | replaced instead of moved, 2026-12-22: kagent's three agents moved to the ops-agent (`app.matrix-agent`); kagent Applications pruned; leftovers removed (ai-core-addons#71, core-addons#127, monitoring#59, app.matrix-agent#30, app.backstage#36); history in `app.matrix-agent` `ops-agent/docs/kagent-history.md`; `gitops.kagent` deleted by the owner |
 | D | todo |
-| E | todo |
+| E | done 2026-12-22: every page moved or obsolete ([legacy-docs-inventory.md](legacy-docs-inventory.md)); leftovers fixed (iac.homelab-live-infra#102, gitops.core-addons#126); Backstage component removed and `docs.cmoreira-dev.github.io` archived (docs.cmoreira-dev.github.io#43); deleting it is the owner's call |
